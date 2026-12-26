@@ -1,0 +1,41 @@
+name: build
+on: push
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy pillow
+      - run: make -j4 test
+  firmware:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [main_board, bt_board]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ matrix.board }}-${{ hashFiles('platformio.ini') }}
+      - run: pip install platformio
+      - run: pio run -e ${{ matrix.board }}
+      - name: Keep the libraries' licences next to the programs built from them
+        run: |
+          mkdir -p licences
+          for d in .pio/libdeps/${{ matrix.board }}/*/; do for f in "$d"[Ll][Ii][Cc][Ee][Nn][SsCc][Ee]*; do [ -f "$f" ] && cp "$f" "licences/$(basename "$d")-$(basename "$f")"; done; done
+          head -40 licences/* || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.board }}
+          path: |
+            .pio/build/${{ matrix.board }}/firmware.bin
+            .pio/build/${{ matrix.board }}/bootloader.bin
+            .pio/build/${{ matrix.board }}/partitions.bin
+            licences
