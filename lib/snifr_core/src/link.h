@@ -4,7 +4,7 @@
 #pragma once
 #include "types.h"
 namespace snifr {
-constexpr size_t LINK_MAX = 72;
+constexpr size_t LINK_LINE = 72;
 constexpr uint32_t LINK_BAUD = 230400;
 constexpr uint32_t LINK_LOST_MS = 5000;
 int encodeDevice(const Sighting& s, char* out, size_t cap);
@@ -15,7 +15,7 @@ class LinkReader {
   LinkMsg feed(char c);
   const Sighting& device() const { return dev_; }
  private:
-  char buf_[LINK_MAX];
+  char buf_[LINK_LINE];
   size_t n_ = 0;
   bool skip_ = false;
   Sighting dev_;

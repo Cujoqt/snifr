@@ -47,10 +47,10 @@ void setup() {
 void loop() {
   static uint32_t beatAt = 0;
   uint32_t now = millis();
-  char line[LINK_MAX];
+  char line[LINK_LINE];
   Sighting s;
   for (;;) {
-    if (Serial1.availableForWrite() < (int)LINK_MAX) break;
+    if (Serial1.availableForWrite() < (int)LINK_LINE) break;
     portENTER_CRITICAL(&lock);
     bool any = table.next(s, now);
     portEXIT_CRITICAL(&lock);

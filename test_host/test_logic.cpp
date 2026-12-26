@@ -96,19 +96,19 @@ TEST(button_held_at_power_on_does_nothing) {
 // ---- link between the boards ----
 TEST(link_line_survives_the_trip) {
   Sighting s = ble(7, -67); strcpy(s.name, "My, *odd* name"); s.tracker = Tracker::Separated; s.clue = Clue::BleName;
-  char line[LINK_MAX]; int n = encodeDevice(s, line, sizeof line); CHECK(n > 0);
+  char line[LINK_LINE]; int n = encodeDevice(s, line, sizeof line); CHECK(n > 0);
   LinkReader r; int got = 0; Sighting o; for (int i = 0; i < n; i++) if (r.feed(line[i]) == LinkMsg::Device) { got++; o = r.device(); }
   CHECK_EQ(got, 1); CHECK_EQ(std::string(o.name), s.name); CHECK_EQ(o.rssi, -67); CHECK(o.addr == s.addr);
   CHECK(o.tracker == Tracker::Separated); CHECK(o.clue == Clue::BleName); CHECK(o.radio == Radio::Ble);
 }
 TEST(link_skips_damaged_lines_and_recovers) {
-  char line[LINK_MAX]; int n = encodeDevice(ble(7, -67), line, sizeof line); LinkReader r;
+  char line[LINK_LINE]; int n = encodeDevice(ble(7, -67), line, sizeof line); LinkReader r;
   for (int flip = 0; flip < n - 1; flip++) { int got = 0; for (int i = 0; i < n; i++) got += r.feed(i == flip ? line[i] ^ 1 : line[i]) != LinkMsg::None; CHECK_EQ(got, 0); }
   for (int i = 0; i < 5000; i++) CHECK(r.feed((char)(i * 37)) == LinkMsg::None);
   r.feed('\n'); int got = 0; for (int i = 0; i < n; i++) got += r.feed(line[i]) == LinkMsg::Device; CHECK_EQ(got, 1);
 }
 TEST(heartbeat_is_understood) {
-  char line[LINK_MAX]; int n = encodeHeartbeat(line, sizeof line); LinkReader r; int got = 0;
+  char line[LINK_LINE]; int n = encodeHeartbeat(line, sizeof line); LinkReader r; int got = 0;
   for (int i = 0; i < n; i++) got += r.feed(line[i]) == LinkMsg::Heartbeat; CHECK_EQ(got, 1);
 }
 
