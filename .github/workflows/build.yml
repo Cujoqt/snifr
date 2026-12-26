@@ -26,6 +26,11 @@ jobs:
           key: pio-${{ matrix.board }}-${{ hashFiles('platformio.ini') }}
       - run: pip install platformio
       - run: pio run -e ${{ matrix.board }}
+      - name: Keep the libraries' licences next to the programs built from them
+        run: |
+          mkdir -p licences
+          for d in .pio/libdeps/${{ matrix.board }}/*/; do for f in "$d"[Ll][Ii][Cc][Ee][Nn][SsCc][Ee]*; do [ -f "$f" ] && cp "$f" "licences/$(basename "$d")-$(basename "$f")"; done; done
+          head -40 licences/* || true
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.board }}
@@ -33,3 +38,4 @@ jobs:
             .pio/build/${{ matrix.board }}/firmware.bin
             .pio/build/${{ matrix.board }}/bootloader.bin
             .pio/build/${{ matrix.board }}/partitions.bin
+            licences
